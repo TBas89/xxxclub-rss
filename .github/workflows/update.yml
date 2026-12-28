@@ -1,0 +1,30 @@
+name: Update RSS Feed
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Si aggiorna ogni ora
+  workflow_dispatch:    # Permette l'avvio manuale
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install playwright beautifulsoup4 feedgen
+          playwright install chromium
+      - name: Generate feed
+        run: python generate_feed.py
+      - name: Commit and push feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add feed.xml
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update RSS" && git push)
